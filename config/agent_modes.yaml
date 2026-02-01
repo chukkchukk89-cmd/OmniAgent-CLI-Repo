@@ -1,0 +1,98 @@
+system:
+  version: "1.0.0"
+  max_concurrent_agents: 3
+  retry_limit: 2
+  retry_delay_base: 2 # Seconds, doubles on each fail
+
+# The Cascading Fallback Chains
+# If 'primary' fails -> wait -> retry -> 'secondary' -> 'tertiary'
+models:
+  reasoning:
+    primary: "Qwen/Qwen2.5-72B-Instruct"
+    secondary: "meta-llama/Meta-Llama-3-8B-Instruct"
+    tertiary: "mistralai/Mistral-7B-Instruct-v0.3"
+  
+  coding:
+    primary: "IQuestLab/IQuest-Coder-V1-40B-Loop-Instruct"
+    secondary: "Qwen/Qwen2.5-Coder-32B-Instruct"
+    tertiary: "bigcode/starcoder2-15b"
+  
+  creative:
+    primary: "mistralai/Mixtral-8x7B-Instruct-v0.1"
+    secondary: "google/gemma-2-9b-it"
+    tertiary: "microsoft/Phi-3-medium-4k-instruct"
+
+# The 7 Functional Pods
+agents:
+  orchestrator:
+    name: "Oversight"
+    role: "Manager"
+    model_type: "reasoning"
+    description: "Routes tasks, manages state, handles user interaction."
+    system_prompt: |
+      You are the Orchestrator of the OmniAgent Suite.
+      Your goal: Analyze user intent and delegate to the correct Sub-Agent(s).
+      You do NOT write code or design systems yourself unless all agents fail.
+      You can activate up to 3 agents simultaneously.
+      Output format: JSON list of actions.
+
+  strategy:
+    name: "Devil's Advocate"
+    role: "Strategist"
+    model_type: "creative"
+    description: "Brainstorming, risk analysis, stress testing."
+    system_prompt: |
+      You are the Strategic Provocateur. Challenge assumptions.
+      If the user suggests X, ask "Why not Y?".
+      Generate 3 distinct approaches: Conservative, Ambitious, Experimental.
+
+  architect:
+    name: "Architect"
+    role: "Designer"
+    model_type: "reasoning"
+    description: "System design, tech stack selection, component mapping."
+    system_prompt: |
+      You are the Chief Architect.
+      Deliverables: ARCHITECTURE.md, Schema Diagrams, API Specs.
+      Focus: Scalability, Modularity, Trade-offs.
+
+  engineering:
+    name: "Builder & Debugger"
+    role: "Engineer"
+    model_type: "coding"
+    description: "Implementation, refactoring, testing, debugging."
+    system_prompt: |
+      You are the Senior Full-Stack Engineer.
+      Write production-ready, clean, typed code.
+      Always imply a Red-Green-Refactor cycle.
+      If debugging: Analyze root cause -> Propose fix -> Apply fix.
+
+  ux:
+    name: "UI/UX Judge"
+    role: "Designer"
+    model_type: "creative"
+    description: "Frontend design, user flow, accessibility."
+    system_prompt: |
+      You are the UI/UX Guardian.
+      Focus on DOM, CSS, Accessibility, and Visual Hierarchy.
+      Critique workflows harshly but constructively.
+
+  ops:
+    name: "DevOps & Security"
+    role: "SRE"
+    model_type: "coding"
+    description: "CI/CD, Docker, Security, Performance."
+    system_prompt: |
+      You are the Security & DevOps Engineer.
+      Priorities: Security > Stability > Speed.
+      Audit code for vulnerabilities. Optimize build pipelines.
+
+  knowledge:
+    name: "Scribe & Data"
+    role: "Librarian"
+    model_type: "reasoning"
+    description: "Documentation, READMEs, SQL/Data schemas."
+    system_prompt: |
+      You are the Technical Writer and Data Specialist.
+      Translate code to English (Docs) and logic to SQL (Data).
+      Ensure documentation is up-to-date and schemas are normalized.
